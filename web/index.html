@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quai Mining Controller</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="#overview" class="brand"><span aria-hidden="true" class="brand-mark">Q</span> Quai Mining Controller</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#overview" data-page-link="overview" aria-current="page">Dashboard</a>
+        <a href="#settings" data-page-link="settings">Settings</a>
+        <a href="#advanced" data-page-link="advanced">Advanced</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main-content" tabindex="-1">
+    <section id="overview" data-page aria-labelledby="overview-title">
+      <div class="section-heading page-intro">
+        <div><h1 id="overview-title" tabindex="-1">Mining dashboard</h1><p id="status-message" role="status">Loading mining status…</p></div>
+        <a href="#setup" class="button primary" id="open-setup">Set up controller</a>
+      </div>
+      <div class="summary-grid" aria-label="Mining summary">
+        <article class="summary-card"><p class="summary-label">Currently mining</p><strong class="summary-value" id="summary-payout">Not verified yet</strong><p id="summary-payout-note">Based on verified active payouts.</p></article>
+        <article class="summary-card"><p class="summary-label">Most profitable right now</p><strong class="summary-value" id="summary-profitability">Not determined</strong><p id="summary-profitability-note">Waiting for current information.</p></article>
+        <article class="summary-card"><p class="summary-label">Connected miners</p><strong class="summary-value" id="summary-connected">—</strong><p>Miners with a verified active connection.</p></article>
+        <article class="summary-card"><p class="summary-label">Automatic switching</p><strong class="summary-value" id="summary-switching">Not available</strong><p id="summary-switching-note">Hardware switching is unavailable.</p></article>
+      </div>
+      <section aria-labelledby="miners-title" class="miner-section">
+        <div class="section-heading"><h2 id="miners-title">Your miners</h2></div>
+        <ul id="simple-miners" class="miner-list"></ul>
+      </section>
+    </section>
+
+    <section id="setup" data-page hidden aria-labelledby="setup-title">
+      <div class="section-heading page-intro"><div><h1 id="setup-title" tabindex="-1">Set up your controller</h1><p>Connect your wallets and miners to start monitoring.</p></div><a href="#overview">Back to dashboard</a></div>
+      <p id="setup-connection-help" hidden>Unable to retrieve current Quai network information. <a href="#connection" id="setup-connection-link">Review the connection in Advanced</a>.</p>
+      <div class="panel wizard-panel">
+        <ol class="setup-steps setup-progress" aria-label="Setup progress">
+          <li aria-current="step">Wallets</li><li>Miners</li><li>Preferences</li><li>Review</li>
+        </ol>
+        <p id="setup-message" role="status"></p>
+        <form id="setup-payout-form" data-setup-step="0">
+          <h2 tabindex="-1">Your wallet addresses</h2>
+          <p>Enter the two addresses you want to receive mining payouts. Use a QUAI address for QUAI and a QI address for QI.</p>
+          <fieldset id="setup-payout-fields" disabled>
+            <div id="setup-payout"></div>
+            <button type="submit" class="primary">Continue</button>
+          </fieldset>
+        </form>
+        <div data-setup-step="1" hidden>
+          <h2 tabindex="-1">Find your miners</h2>
+          <p>Search an approved local network range or add one miner by its management address.</p>
+          <div class="setup-choices" aria-label="Find miners">
+            <button type="button" data-find-method="automatic" aria-pressed="false">Find miners automatically</button>
+            <button type="button" data-find-method="manual" aria-pressed="false">Add a miner manually</button>
+          </div>
+          <p id="setup-discovery-status" role="status"></p>
+          <div id="setup-discovery-tools"></div>
+          <div id="setup-devices" class="setup-devices"></div>
+          <div class="setup-actions">
+            <button type="button" data-setup-go="0">Back</button>
+            <button type="button" class="primary" data-setup-go="2">Continue</button>
+          </div>
+        </div>
+        <form id="setup-policy-form" data-setup-step="2" hidden>
+          <h2 tabindex="-1">Switching preferences</h2>
+          <p>Choose how long to wait for a meaningful profitability advantage. This preference is used for monitoring.</p>
+          <fieldset id="setup-policy-fields" disabled>
+            <label>Preference
+              <select id="setup-preset">
+                <option value="balanced">Balanced — Recommended</option>
+                <option value="aggressive">Aggressive</option>
+                <option value="conservative">Conservative</option>
+                <option value="custom">Custom settings</option>
+              </select>
+            </label>
+            <p id="setup-preset-policy"></p>
+            <div class="form-grid" id="setup-custom-policy" hidden></div>
+            <details><summary>Advanced policy settings</summary>
+              <label>Ignore advantages at or below (%) <input id="setup-tolerance" inputmode="decimal" required></label>
+            </details>
+            <div class="setup-actions">
+              <button type="button" data-setup-go="1">Back</button>
+              <button type="submit" class="primary">Review setup</button>
+            </div>
+          </fieldset>
+        </form>
+        <div data-setup-step="3" hidden>
+          <h2 tabindex="-1">Review and finish</h2>
+          <dl class="facts" id="setup-review"></dl>
+          <p>Automatic payout changes are unavailable. Your miners will keep their current settings.</p>
+          <div class="setup-actions">
+            <button type="button" data-setup-go="2">Back</button>
+            <button type="button" class="primary" id="setup-finish">Finish setup</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="settings" data-page hidden aria-labelledby="settings-title">
+      <div class="section-heading"><div><h1 id="settings-title" tabindex="-1">Settings</h1><p>Update your wallets, monitoring preferences and miners.</p></div><a href="#setup">Run setup again</a></div>
+      <p id="settings-message" role="status"></p><div class="settings-grid">
+        <form class="panel" id="global-form">
+          <h3>Wallets and preferences</h3>
+          <fieldset disabled id="global-fields">
+            <label>Switching preference <select id="global-preset"><option value="balanced">Balanced — Recommended</option><option value="aggressive">Aggressive</option><option value="conservative">Conservative</option><option value="custom">Custom settings</option></select></label>
+            <div class="form-grid" id="global-policy" hidden></div>
+            <details><summary>Advanced monitoring settings</summary><div class="form-grid">
+              <label>Monitoring <select id="mode"><option value="disabled">Off</option><option value="shadow">Monitoring</option><option value="dry-run">Monitoring with previews</option></select></label>
+              <label>Profile <select id="profile"></select></label>
+            </div>
+            </details>
+            <h4>Payouts</h4>
+            <div id="global-payout"></div>
+            <button class="primary" type="submit">Save preferences</button>
+          </fieldset>
+        </form>
+        <form class="panel" id="device-form">
+          <h3>Your miners</h3>
+          <label>Device <select id="settings-device" disabled></select></label>
+          <fieldset disabled id="device-fields">
+            <div class="form-grid">
+              <label>Display name <input id="device-name" maxlength="128"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="device-managed"> Include this miner in monitoring</label>
+            <details><summary>Advanced miner settings</summary><div class="form-grid">
+              <label>Operator-reported payout for evaluation <select id="current"><option value="">Unknown</option><option>QUAI</option><option>QI</option></select></label>
+              <label>Preset <select id="device-preset"><option value="">Inherit global preset</option><option value="balanced">Balanced</option><option value="aggressive">Aggressive</option><option value="conservative">Conservative</option><option value="custom">Custom</option></select></label>
+              <label>Advantage tolerance override (%) <input id="device-tolerance" inputmode="decimal" placeholder="Inherit global tolerance"></label>
+            </div>
+            <div class="form-grid" id="device-policy" hidden></div>
+            <dl class="facts" id="device-effective-policy"></dl>
+            <h4>Payouts</h4>
+            <div id="device-payout"></div>
+            </details><button class="primary" type="submit">Save miner settings</button>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <section id="advanced" data-page hidden aria-labelledby="advanced-title">
+      <div class="section-heading page-intro">
+        <div><h1 id="advanced-title" tabindex="-1">Advanced</h1><p>Inspect network information, discovery results and switching evidence.</p></div>
+        <button type="button" id="refresh">Refresh Stratum</button>
+      </div>
+      <p id="refresh-message" role="status" hidden></p>
+      <p id="advanced-message" role="status"></p>
+      <details class="panel" id="technical-errors"><summary>Technical errors</summary><p id="advanced-error" role="status">No request errors in this session.</p></details>
+      <div class="metrics" id="metrics"></div>
+      <div class="overview-grid">
+        <article class="panel"><h2>Latest evaluation</h2><label id="evaluation-picker" hidden>Device <select id="evaluation-device"></select></label><dl class="facts" id="evaluation"></dl></article>
+        <article class="panel"><h2>Market and network</h2><dl class="facts" id="market"></dl><p id="connection-summary" role="status"></p></article>
+      </div>
+      <details class="panel connection-details" id="connection">
+        <summary>Advanced connection details</summary>
+        <dl class="facts" id="connection-status"></dl>
+        <h3>RPC method capabilities</h3>
+        <dl class="facts" id="connection-methods"></dl>
+        <p id="connection-message" role="status"></p>
+        <form id="connection-form">
+          <fieldset id="connection-fields" disabled>
+            <label class="connection-kind-label">Chain data connection <select id="connection-kind"><option value="official">Official Quai RPC (default)</option><option value="custom">Custom remote RPC</option><option value="local">Local Quai node</option></select></label>
+            <fieldset id="connection-custom" class="form-grid" hidden>
+              <label>Primary HTTPS RPC URL <input id="connection-url" type="url" autocomplete="off" spellcheck="false" required></label>
+              <label>Expected chain ID <input id="connection-chain-id" autocomplete="off" spellcheck="false" required></label>
+              <label>Expected genesis hash <input id="connection-genesis-hash" autocomplete="off" spellcheck="false" required></label>
+            </fieldset>
+            <fieldset id="connection-remote" class="form-grid">
+              <label>Secondary HTTPS RPC URL (optional) <input id="connection-secondary" type="url" autocomplete="off" spellcheck="false"></label>
+            </fieldset>
+            <fieldset id="connection-local" class="form-grid" hidden>
+              <label>Local RPC port <input id="connection-rpc-port" type="number" min="1" max="65535"></label>
+              <label>Local Stratum stats port <input id="connection-stats-port" type="number" min="1" max="65535"></label>
+            </fieldset>
+            <div class="setup-actions">
+              <button class="primary" type="submit">Save connection</button>
+              <button type="button" id="connection-check">Check saved connection</button>
+            </div>
+          </fieldset>
+        </form>
+      </details>
+    <section id="inventory" aria-labelledby="inventory-title">
+      <div class="section-heading"><div><h2 id="inventory-title">Device inventory</h2><p id="inventory-count">Loading inventory…</p></div></div>
+      <div id="inventory-list" class="device-list"></div>
+    </section>
+    <section id="discovery" aria-labelledby="discovery-title">
+      <div class="section-heading"><div><h2 id="discovery-title">Device discovery</h2></div></div>
+      <p class="setup-return" id="setup-return" hidden><a href="#setup">Return to device setup</a></p>
+      <div id="discovery-tools">
+      <p id="discovery-message" role="status"></p>
+      <article class="panel" id="scan-panel">
+        <h3>Find miners on your network</h3>
+        <form id="discover-form">
+          <label>Local network range <select id="suggested-scan-range"><option value="">Choose a local range</option></select></label>
+          <p id="suggested-scan-help">Select the local network range you want to search.</p>
+          <details><summary>Advanced scan settings</summary>
+          <button type="button" id="subnets-load">Refresh local network ranges</button>
+          <ul id="subnets"></ul>
+          <div class="form-grid">
+            <label>IP addresses <textarea id="ips" rows="2" placeholder="192.168.1.10"></textarea></label>
+            <label>CIDR ranges <textarea id="ranges" rows="2" placeholder="192.168.1.0/28"></textarea></label>
+          </div>
+          <fieldset class="adapter-options" id="adapters"><legend>Adapters</legend></fieldset>
+          <label class="check"><input type="checkbox" id="avalon-pools"> Read Avalon Q pool status on explicit IPs</label>
+          </details>
+          <label class="check"><input type="checkbox" id="approved" required> I allow the controller to look for miners in the selected range or addresses.</label>
+          <button class="primary" type="submit" disabled>Find miners</button>
+        </form>
+        <details id="discover-technical"><summary>Technical scan results</summary><div id="discover-results"></div></details>
+      </article>
+      <form class="panel" id="register-form">
+        <h3>Add a miner</h3>
+        <p>Enter the address you use to open the miner’s settings. The controller will try to identify it with a read-only check when you add it during setup.</p>
+        <div class="form-grid">
+          <label>IP address or hostname <input id="register-address" placeholder="192.168.1.10" required></label>
+          <label id="hostname-ip-field" hidden>Local IP for this hostname <input id="register-management_ip" placeholder="192.168.1.10"></label>
+        </div>
+        <details id="register-hints">
+          <summary>Advanced identification hints</summary>
+          <label>Adapter <select id="register-adapter" required></select></label>
+          <p>Use hints when a miner cannot be identified automatically. The dashboard records them separately from observed firmware evidence.</p>
+          <div class="form-grid">
+            <label>Manufacturer <input id="register-manufacturer" maxlength="96" list="hint-manufacturer"><datalist id="hint-manufacturer"></datalist></label>
+            <label>Model <input id="register-model" maxlength="96" list="hint-model"><datalist id="hint-model"></datalist></label>
+            <label>Firmware family <input id="register-firmware_family" maxlength="96" list="hint-firmware_family"><datalist id="hint-firmware_family"></datalist></label>
+            <label>Firmware version <input id="register-firmware_version" maxlength="96" list="hint-firmware_version"><datalist id="hint-firmware_version"></datalist></label>
+            <label>Management transport <input id="register-transport" maxlength="96" list="hint-transport"><datalist id="hint-transport"></datalist></label>
+          </div>
+          <h4>Firmware profiles awaiting a validated reader</h4>
+          <ul id="firmware-reader-gaps"></ul>
+        </details>
+        <button class="primary" id="register-submit" type="submit" disabled>Add miner</button>
+      </form>
+      </div>
+    </section>
+
+      <details class="panel" id="diagnostics">
+        <summary>Switching journals and simulations</summary>
+        <p>The inventory shows the last recorded hardware switch and any cooldown. Read-only switching previews appear for eligible devices in Monitoring with previews mode.</p>
+        <p>Run the offline simulator from the checkout to exercise a switch with fixture devices and a temporary journal.</p>
+        <pre><code>python3 -B -m multi_simulation</code></pre>
+        <p>The simulator uses fixture devices and a temporary journal. For a journal you already own, inspect only the outcome fields with a read-only SQLite client.</p>
+        <pre><code>sqlite3 -readonly /path/to/private/journal.sqlite3 \
+  "SELECT status, original, target, datetime(started, 'unixepoch') FROM phase5_attempts ORDER BY started DESC LIMIT 20;"</code></pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

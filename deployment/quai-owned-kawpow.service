@@ -1,0 +1,27 @@
+# Inactive design template. The ExecCondition interlock intentionally prevents launch.
+[Unit]
+Description=Controller-owned Quai KawPoW bench miner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=quai-kawpow-bench
+Group=quai-kawpow-bench
+UMask=0077
+StateDirectory=quai-owned-kawpow
+StateDirectoryMode=0700
+RuntimeDirectory=quai-owned-kawpow
+RuntimeDirectoryMode=0700
+ExecCondition=/usr/bin/false
+ExecStart=/opt/quai-owned-kawpow/0.1.3/quai-kawpow-miner mine --config /var/lib/quai-owned-kawpow/miner.toml --no-tui
+TimeoutStartSec=15s
+TimeoutStopSec=30s
+KillMode=control-group
+SendSIGKILL=no
+Restart=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# No Install section. This template is never enabled for boot.
