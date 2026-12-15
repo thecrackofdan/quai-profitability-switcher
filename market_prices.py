@@ -41,12 +41,12 @@ class ConversionProvider(Protocol):
     def quote(self, snapshot) -> ConversionQuote: ...
 
 
-def fetch_market(url, headers):
+def fetch_market(url, headers, *, max_body=MAX_BODY):
     # The shared opener verifies TLS and disables environment proxies and redirects.
     with OPENER.open(Request(url, headers=headers, method="GET"), timeout=5) as response:
-        body = response.read(MAX_BODY + 1)
-    if len(body) > MAX_BODY:
-        raise ValueError("CoinGecko response exceeds size limit")
+        body = response.read(max_body + 1)
+    if len(body) > max_body:
+        raise ValueError("Market response exceeds size limit")
     return json.loads(body, parse_float=Decimal, parse_constant=reject_constant,
                       object_pairs_hook=unique_fields)
 

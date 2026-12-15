@@ -9,19 +9,11 @@ from threading import Lock, Thread
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
-from chain_provider import LocalProvider, RemoteProvider
+from chain_provider import OFFICIAL, LocalProvider, RemoteProvider
 from collect import MAX_RESPONSE_BYTES, OPENER, collect_network, decode_telemetry, header_at
 from market_prices import AutomaticPrices, NodeConversion, retry_seconds
 from profitability import network_inputs, utc_stamp, validate_conversion
 
-OFFICIAL = {
-    "kind": "official",
-    "url": "https://rpc.quai.network/cyprus1",
-    "chain_id": 9,
-    "location": "0x0000",
-    # go-quai v0.57.1 params/config.go, ProgpowColosseumGenesisHash.
-    "genesis_hash": "0xac81c28f1a72591b87b5f16c9793cdc0e87c45c6d426d1a364c3b8f6386b5b8b",
-}
 OFFICIAL_IDENTITY_VERSION = "go-quai-v0.57.1-cyprus-1"
 METHODS = ("quai_chainId", "quai_getBlockByNumber", "quai_getMiningInfo", "quai_qiToQuai")
 LOCAL_METHODS = ("quai_getHeaderByNumber", "quai_getMiningInfo", "quai_qiToQuai")

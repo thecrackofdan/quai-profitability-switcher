@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quai Mining Advisor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <span class="brand"><span class="mark" aria-hidden="true">Q</span> Quai Mining Advisor</span>
+      <span class="network" id="network" data-status="waiting">Connecting</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="overview">
+      <div><h1>Mining overview</h1><p>Official Quai Cyprus-1 public RPC</p></div>
+      <div class="freshness"><strong id="height">Height —</strong><span id="freshness">Waiting for a verified sample</span></div>
+    </div>
+    <section class="summary" aria-labelledby="decision">
+      <div role="status">
+        <span class="eyebrow">Payout advisory</span>
+        <h2 id="decision">INSUFFICIENT DATA</h2>
+        <p id="reason">Waiting for a verified observation.</p>
+        <p id="valuation" class="valuation">Profitability not determined</p>
+      </div>
+      <div class="selected"><span class="eyebrow">Selected payout</span><strong id="payout">—</strong></div>
+    </section>
+    <section class="metrics" aria-label="Rewards and protocol conversion">
+      <article class="panel metric quai">
+        <h2>QUAI reward</h2><strong id="quaiReward">—</strong><p>QUAI per qualifying slot</p>
+        <div id="quaiGrowth" class="growth">Waiting for reward history</div>
+      </article>
+      <article class="panel metric qi">
+        <h2>QI reward</h2><strong id="qiReward">—</strong><p>QI per qualifying slot</p>
+        <div id="qiGrowth" class="growth">Waiting for reward history</div>
+      </article>
+      <article class="panel metric protocol">
+        <h2>Protocol conversion</h2><strong id="ratio">—</strong><p>QUAI per 1 QI · gross quote</p>
+        <div class="growth">Protocol-implied relative value</div>
+      </article>
+    </section>
+    <section class="panel market" aria-labelledby="market-title">
+      <div class="section-head"><h2 id="market-title">Market data</h2><strong id="marketQuality">Unavailable</strong></div>
+      <p id="marketValue">Waiting for market observations</p>
+      <p id="marketSource" class="hint"></p>
+      <p id="marketProtocol" class="hint"></p>
+      <p id="marketReason"></p>
+      <details><summary>Advanced</summary><div class="market-diagnostics" id="marketDetails"></div></details>
+    </section>
+    <div class="workspace">
+      <section class="history" aria-labelledby="history-title">
+        <div class="section-head"><h2 id="history-title">Network history</h2><span id="history-period">Last 24 hours</span></div>
+        <div class="charts">
+          <article class="panel chart"><h3>QUAI per slot</h3><canvas id="quaiChart" role="img" aria-label="QUAI reward history"></canvas></article>
+          <article class="panel chart"><h3>QI per slot</h3><canvas id="qiChart" role="img" aria-label="QI reward history"></canvas></article>
+          <article class="panel chart wide">
+            <div class="section-head"><h3 id="difficultyTitle">Difficulty</h3>
+              <label class="visually-hidden" for="difficulty">Difficulty series</label>
+              <select id="difficulty">
+                <option value="zone">Zone header</option><option value="effective">Effective reward</option>
+                <option value="sha256">SHA-256 workshare</option><option value="scrypt">Scrypt workshare</option>
+                <option value="kawpow">KawPoW workshare</option>
+              </select>
+            </div>
+            <p id="difficultyValue">Latest difficulty —</p>
+            <canvas id="difficultyChart" role="img" aria-label="Mining difficulty history"></canvas>
+          </article>
+        </div>
+        <p class="chart-note" id="growthBasis">Reward change compares the latest sample with the earliest sample in the chart window.</p>
+        <p class="chart-note">QUAI’s base reward scales logarithmically with effective difficulty. QI’s base reward scales linearly, subject to the protocol schedule and integer rounding. QUAI slot rewards include smoothed fees.</p>
+      </section>
+      <section class="panel settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Preferences</h2>
+        <form id="preferences">
+          <label for="selectedPayout">Selected payout</label>
+          <select id="selectedPayout" required><option>QUAI</option><option>QI</option></select>
+          <label for="threshold">Minimum advantage (%)</label>
+          <input id="threshold" type="number" min="0" max="100000" step="0.00000001" required>
+          <label for="duration">Required duration (seconds)</label>
+          <input id="duration" type="number" min="0" max="86400" step="1" required>
+          <label for="interval">Monitoring interval (seconds)</label>
+          <input id="interval" type="number" min="15" max="120" step="1" required>
+          <label class="checkbox" for="notifications"><input id="notifications" type="checkbox"> Browser notifications</label>
+          <p class="hint" id="notificationHelp">Alerts require browser permission and an open dashboard.</p>
+          <button type="submit" disabled>Save preferences</button>
+          <p class="feedback" id="feedback" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
