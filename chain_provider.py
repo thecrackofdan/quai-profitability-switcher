@@ -10,6 +10,15 @@ from market_prices import AutomaticPrices, CoinGecko, NodeConversion
 from profitability import block_hash
 
 
+OFFICIAL = {
+    "kind": "official",
+    "url": "https://rpc.quai.network/cyprus1",
+    "chain_id": 9,
+    "location": "0x0000",
+    # go-quai v0.57.1 params/config.go, ProgpowColosseumGenesisHash.
+    "genesis_hash": "0xac81c28f1a72591b87b5f16c9793cdc0e87c45c6d426d1a364c3b8f6386b5b8b",
+}
+
 def default_market():
     return CoinGecko("USD", demo_key=os.getenv("COINGECKO_DEMO_API_KEY"))
 
@@ -89,10 +98,10 @@ def canonical_block_header(call, endpoint, height):
     return {**work, "hash": canonical_hash}
 
 
-class RemoteProvider:
+class RemoteNetwork:
     kind = "remote"
 
-    def __init__(self, url, chain_id, genesis_hash, *, market=None, secondary=None, rpc_call=None, expected_location=None):
+    def __init__(self, url, chain_id, genesis_hash, *, secondary=None, rpc_call=None, expected_location=None):
         self.url = https_endpoint(url)
         self.secondary = https_endpoint(secondary) if secondary is not None else None
         if self.secondary == self.url:
@@ -109,7 +118,6 @@ class RemoteProvider:
         self.genesis_hash = block_hash(genesis_hash)
         self.endpoints = (self.url,) if self.secondary is None else (self.url, self.secondary)
         self.rpc_call = remote_rpc if rpc_call is None else rpc_call
-        self.price_provider = AutomaticPrices(market if market is not None else default_market(), self)
 
     def header(self, endpoint, height):
         return canonical_block_header(self.rpc_call, endpoint, height)
@@ -147,7 +155,7 @@ class RemoteProvider:
         for endpoint in self.endpoints:
             self.verify_canonical(endpoint, snapshot)
             self.verify_identity(endpoint)
-        return {**snapshot, "pool": {"workersConnected": None}}
+        return snapshot
 
     def quote(self, snapshot):
         primary = None
@@ -165,6 +173,17 @@ class RemoteProvider:
         for endpoint in self.endpoints:
             self.verify_canonical(endpoint, snapshot)
         return primary
+
+
+class RemoteProvider(RemoteNetwork):
+    """Compatibility provider for the original controller."""
+
+    def __init__(self, url, chain_id, genesis_hash, *, market=None, **kwargs):
+        super().__init__(url, chain_id, genesis_hash, **kwargs)
+        self.price_provider = AutomaticPrices(market if market is not None else default_market(), self)
+
+    def snapshot(self, anchor_height=None):
+        return {**super().snapshot(anchor_height), "pool": {"workersConnected": None}}
 
     def prices(self, snapshot):
         return self.price_provider.prices(snapshot)
